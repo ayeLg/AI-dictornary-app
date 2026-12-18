@@ -882,3 +882,173 @@ body::after {
 .chips-row { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; font-family: var(--font-en); }
 .chip.related { background: var(--accent-bg); color: var(--accent2); border: 1px solid rgba(99,102,241,0.2); }
+
+/* ── Daily Life (Think in English) ──────── */
+.dl-setup-panel {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px; margin-bottom: 14px;
+}
+.dl-scenario-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;
+}
+.dl-scenario-chip {
+  display: flex; align-items: center; gap: 8px; text-align: left;
+  padding: 9px 10px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--card2);
+  color: var(--text2); cursor: pointer; transition: all 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.dl-scenario-chip.active {
+  background: var(--accent-bg); border-color: rgba(99,102,241,0.45);
+  color: var(--accent2);
+}
+.dl-toolbar {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  margin-bottom: 12px;
+}
+.dl-title-my {
+  font-family: var(--font-my); font-size: 15px; font-weight: 600; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.dl-progress-txt {
+  font-size: 11px; color: var(--text3); margin-top: 2px;
+}
+.dl-mini-btn {
+  padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700;
+  border: 1px solid var(--border2); background: var(--card); color: var(--text2);
+  cursor: pointer; font-family: var(--font-en); transition: all 0.15s;
+}
+.dl-mini-btn.accent {
+  background: var(--accent-bg); border-color: rgba(99,102,241,0.35); color: var(--accent2);
+}
+.dl-mini-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+.dl-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 14px;
+  cursor: pointer; transition: border-color 0.2s, background 0.2s;
+  -webkit-tap-highlight-color: transparent;
+  animation: slideUp 0.22s ease;
+}
+.dl-card.revealed {
+  border-color: rgba(99,102,241,0.35);
+  background: linear-gradient(160deg, var(--card) 0%, rgba(99,102,241,0.06) 100%);
+}
+.dl-card.practiced {
+  border-left: 3px solid var(--green);
+}
+.dl-card-top {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px; gap: 8px;
+}
+.dl-time-wrap { display: flex; align-items: center; gap: 5px; min-width: 0; }
+.dl-time-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; }
+.dl-tag-my {
+  font-family: var(--font-my); font-size: 11px; color: var(--text3);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.dl-done-btn {
+  flex-shrink: 0; padding: 3px 9px; border-radius: 20px; font-size: 10px; font-weight: 700;
+  border: 1px solid var(--border2); background: transparent; color: var(--text3);
+  cursor: pointer; font-family: var(--font-en); transition: all 0.15s;
+}
+.dl-done-btn.done {
+  background: var(--green-bg); border-color: rgba(16,185,129,0.35); color: var(--green);
+}
+
+.dl-body { margin-bottom: 12px; }
+.dl-my-main {
+  font-family: var(--font-my); font-size: 15.5px; color: var(--text);
+  line-height: 1.85; margin-bottom: 8px;
+}
+.dl-hint-row { display: flex; align-items: center; }
+.dl-tap-hint {
+  font-family: var(--font-my); font-size: 11px; color: var(--accent2);
+  background: var(--accent-bg); padding: 3px 9px; border-radius: 6px;
+}
+
+.dl-en-row {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+  margin-bottom: 6px;
+}
+.dl-en-main {
+  font-family: var(--font-en); font-size: 15.5px; font-weight: 600;
+  color: #fff; line-height: 1.55;
+}
+.dl-speak-btn {
+  flex-shrink: 0; width: 32px; height: 32px; border-radius: 8px;
+  border: 1px solid var(--border2); background: var(--card2);
+  font-size: 15px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+.dl-speak-btn:hover { border-color: var(--accent2); background: var(--accent-bg); }
+.dl-alt-en {
+  font-family: var(--font-en); font-size: 12.5px; font-style: italic;
+  color: var(--text2); line-height: 1.5; margin-bottom: 8px;
+}
+.dl-alt-label { color: var(--text3); font-style: normal; font-weight: 600; margin-right: 4px; }
+.dl-my-sub {
+  font-family: var(--font-my); font-size: 12.5px; color: var(--text2);
+  line-height: 1.7; padding-top: 8px; border-top: 1px solid var(--border);
+  margin-bottom: 8px;
+}
+.dl-phrase-pill {
+  background: var(--gold-bg); border: 1px solid rgba(245,158,11,0.2);
+  border-radius: 8px; padding: 6px 10px; font-size: 12px; line-height: 1.5;
+}
+.dl-phrase-en { font-family: var(--font-en); font-weight: 700; color: var(--gold); }
+.dl-phrase-my { font-family: var(--font-my); color: var(--text2); }
+
+.dl-card-actions {
+  display: flex; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border);
+}
+.dl-action-btn {
+  flex: 1; padding: 7px 10px; border-radius: 8px;
+  border: 1px solid var(--border2); background: var(--card2);
+  color: var(--text2); font-size: 11.5px; font-weight: 600;
+  font-family: var(--font-my); cursor: pointer; transition: all 0.15s;
+}
+.dl-action-btn:hover, .dl-action-btn.active {
+  border-color: rgba(99,102,241,0.4); color: var(--accent2); background: var(--accent-bg);
+}
+
+.dl-check-box {
+  margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border2);
+}
+.dl-check-input-row { display: flex; gap: 6px; align-items: center; }
+.dl-check-input {
+  flex: 1; width: auto; min-width: 0; margin-bottom: 0; padding: 8px 10px; font-size: 13px;
+  font-family: var(--font-en);
+}
+.dl-mic-mini {
+  flex-shrink: 0; width: 36px; height: 36px; border-radius: 8px;
+  border: 1px solid var(--border2); background: var(--card2);
+  font-size: 16px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+.dl-mic-mini.listening {
+  border-color: #ef4444; background: rgba(239,68,68,0.16);
+}
+.dl-check-submit {
+  flex-shrink: 0; padding: 8px 12px; border-radius: 8px;
+  border: none; background: var(--accent); color: #fff;
+  font-size: 12px; font-weight: 700; font-family: var(--font-en); cursor: pointer;
+}
+.dl-check-submit:disabled { opacity: 0.45; cursor: not-allowed; }
+.dl-check-result {
+  margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+  background: var(--card2); border: 1px solid var(--border);
+}
+.dl-check-badge {
+  display: inline-block; padding: 2px 8px; border-radius: 12px;
+  border: 1px solid; font-size: 11px; font-weight: 700; margin-bottom: 6px;
+}
+.dl-check-fb {
+  font-family: var(--font-my); font-size: 12.5px; color: var(--text2); line-height: 1.7;
+}
+.dl-check-better {
+  margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-family: var(--font-en); font-size: 13px; color: var(--green); font-weight: 600;
+}
+.dl-speak-mini {
+  flex-shrink: 0; background: none; border: none; font-size: 14px; cursor: pointer; padding: 2px 4px;
+}

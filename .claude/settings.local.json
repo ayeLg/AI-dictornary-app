@@ -13,7 +13,16 @@
       "Read(//usr/local/**)",
       "WebFetch(domain:openrouter.ai)",
       "WebSearch",
-      "WebFetch(domain:costgoat.com)"
+      "WebFetch(domain:costgoat.com)",
+      "Bash(grep -E \"^sw.js$|ProfileTab\")",
+      "Bash(curl -s \"https://api.github.com/repos/ayeLg/AI-dictornary-app/actions/runs?per_page=5\")",
+      "Bash(curl -s \"https://ayelg.github.io/AI-dictornary-app/sw.js\")",
+      "Bash(curl -s \"https://ayelg.github.io/AI-dictornary-app/index.html\")",
+      "Bash(curl -s \"https://api.github.com/repos/ayeLg/AI-dictornary-app/actions/workflows\")",
+      "Bash(curl -s \"https://api.github.com/repos/ayeLg/AI-dictornary-app/actions/workflows/246334318/runs?per_page=10\")",
+      "Bash(curl -s \"https://ayelg.github.io/AI-dictornary-app/sw.js?cb=$\\(date +%s\\)\")",
+      "Bash(curl -sI \"https://ayelg.github.io/AI-dictornary-app/sw.js\")",
+      "Bash(curl -s \"https://raw.githubusercontent.com/ayeLg/AI-dictornary-app/gh-pages/sw.js\")"
     ]
   }
 }

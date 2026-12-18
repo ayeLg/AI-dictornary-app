@@ -451,3 +451,94 @@ Rules:
 - suggested_replies: 3 varied, natural short phrases the student could respond with`, 0.7, 512);
   return safeParseJSON(raw);
 }
+
+export const DAILY_SCENARIOS = [
+  { key: 'random',   icon: '🎲', label: 'Random Day',  labelMy: 'တနေ့တာ အစုံ' },
+  { key: 'chill',    icon: '😴', label: 'Lazy Day',    labelMy: 'အိမ်တွင်းအောင်း' },
+  { key: 'work',     icon: '💻', label: 'Work / Study', labelMy: 'အလုပ် / စာ' },
+  { key: 'out',      icon: '🛵', label: 'Going Out',   labelMy: 'အပြင်ထွက်' },
+  { key: 'thoughts', icon: '💭', label: 'Thoughts',    labelMy: 'အတွေးစများ' },
+];
+
+async function callSmartAI(apiKey, prompt, temp = 0.7, maxTokens = 3000) {
+  if (_orKey) {
+    const raw = await callAPI(OR_URL, _orKey, GEMINI_MODEL, prompt, temp, maxTokens, OR_HEADERS);
+    _lastAPI = 'openrouter';
+    return raw;
+  }
+  return groqAI(apiKey, prompt, temp, maxTokens, false);
+}
+
+export async function fetchDailyLifePrompts(scenario, apiKey) {
+  const scenarioDescriptions = {
+    random: 'a realistic, relatable ordinary day from waking up in the morning until going to sleep at night (mix of little routines, minor annoyances, small pleasures, and inner thoughts)',
+    chill: 'a lazy, relaxed day spent mostly at home — sleeping in, scrolling phone, making snacks, watching shows, procrastinating, chilling at night',
+    work: 'a regular work or study day — morning rush, coffee/tea, tasks piling up, feeling sleepy after lunch, wrapping up, heading home or closing the laptop',
+    out: 'going out for errands, hanging out, commuting, ordering food/drinks, noticing weather or people around, getting tired and heading back',
+    thoughts: 'spontaneous inner monologues and random self-talk thoughts a young adult has throughout the day (deciding what to eat, worrying about small things, reminding oneself, reacting to messages)',
+  };
+
+  const theme = scenarioDescriptions[scenario] || `everyday situations and inner thoughts related to: "${scenario}"`;
+  const seed = Math.random().toString(36).slice(2, 7);
+
+  const prompt = `You are helping a Myanmar learner practice "thinking and speaking in English" about daily life.
+Generate 8 realistic, informal, everyday moments or inner thoughts from ${theme}. Seed: ${seed}
+
+Return ONLY raw JSON (no markdown):
+{
+  "title_my": "ဒီနေ့အတွက် ခေါင်းစဉ်တို (spoken Burmese, e.g. အေးဆေးနားတဲ့ တနေ့တာ)",
+  "moments": [
+    {
+      "time_slot": "Morning",
+      "tag_my": "အိပ်ရာထချိန်",
+      "burmese": "မနက် Alarm မြည်နေပြီ၊ ဒါပေမဲ့ ၅ မိနစ်လောက် ထပ်အိပ်ချင်သေးတယ်ကွာ။",
+      "english": "My alarm's going off, but I really wanna hit snooze for five more minutes.",
+      "alt_english": "Ugh, I don't wanna get up yet — just five more minutes.",
+      "key_phrase": "hit snooze",
+      "phrase_my": "နှိုးစက်ကို ခဏပိတ်ပြီး ထပ်အိပ်သည်"
+    }
+  ]
+}
+
+CRITICAL RULES:
+- Exactly 8 moments ordered naturally across a day (Morning → Afternoon → Evening → Night).
+- time_slot MUST be one of: "Morning", "Afternoon", "Evening", "Night".
+- "burmese" MUST sound like real, casual, SPOKEN Burmese (အရပ်သုံး စကားပြော — e.g. တယ်, နေပြီ, ဦးမယ်, ပါလိမ့်, လိုက်ဦးမယ်, ဖြစ်နေတယ်). NEVER use stiff literary/formal endings like သည်, ၏, ဖြစ်ပါသည်, သောကြောင့်.
+- "english" MUST be natural, informal, everyday spoken English (contractions like I'm, gonna, wanna, didn't, phrasal verbs, casual phrasing — NOT textbook formal English).
+- "alt_english": another natural casual way to say the same thought in English.
+- "key_phrase": 1 useful everyday expression/phrasal verb/idiom from "english", with short spoken Burmese meaning in "phrase_my".
+- Make the situations specific, vivid, and relatable (e.g. phone battery low, forgetting where keys are, craving iced coffee, raining right before going out, scrolling reels too long, etc.) — NOT generic textbook sentences.
+- Return raw JSON only.`;
+
+  const raw = await callSmartAI(apiKey, prompt, 0.85, 3500);
+  return safeParseJSON(raw);
+}
+
+export async function checkDailyLifeEnglish(burmese, referenceEn, userAttempt, apiKey) {
+  const prompt = `You are a friendly English speaking coach for a Myanmar learner.
+The learner saw this informal Burmese daily-life thought and tried to say it in English.
+
+Burmese prompt: "${burmese}"
+Reference casual English: "${referenceEn}"
+Learner's English attempt: "${userAttempt}"
+
+Evaluate whether the learner's English expresses the same meaning naturally in casual spoken English.
+Note: Different wording from the reference is completely fine if it sounds natural and conveys the meaning!
+
+Return ONLY raw JSON (no markdown):
+{
+  "is_correct": true,
+  "naturalness": "natural",
+  "feedback_my": "မြန်မာလို အတိုချုပ် feedback (spoken Burmese, 1-2 sentences)",
+  "better_en": "More natural casual English version keeping the learner's style (or the learner's sentence if already great)"
+}
+
+Rules:
+- naturalness MUST be one of: "natural", "understandable", "needs_fix".
+- is_correct: true if "natural" or "understandable" with accurate meaning, false if wrong meaning or broken grammar.
+- feedback_my: encouraging, concise, casual spoken Burmese explaining why it works or what tiny tweak makes it sound more natural.
+- Return raw JSON only.`;
+
+  const raw = await callSmartAI(apiKey, prompt, 0.2, 1024);
+  return safeParseJSON(raw);
+}

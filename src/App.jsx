@@ -249,7 +249,7 @@ export default function App() {
           <PracticeTab apiKey={apiKey} />
         )}
         {activeTab === 'daily' && (
-          <DailyTab apiKey={apiKey} saved={saved} />
+          <DailyTab apiKey={apiKey} orKey={orKey} saved={saved} />
         )}
         {activeTab === 'listen' && (
           <ListenTab saved={saved} onSaveToggle={handleSaveToggle} orKey={orKey} user={user} onLogin={handleGoogleLogin} />

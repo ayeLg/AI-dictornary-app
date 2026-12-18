@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { CONTEXTS, fetchDaily, fetchDailyWordList } from '../lib/groq';
 import { lsGet, lsSet } from '../lib/storage';
+import DailyLifeSection from './DailyLifeSection';
 
 /* ── Sentence helpers ──────────────────────────────────────────── */
 function WordTooltip({ word, meaning, anchorRect, onClose }) {
@@ -231,13 +232,14 @@ function WordListSection({ apiKey }) {
 }
 
 /* ── Main DailyTab ─────────────────────────────────────────────── */
-export default function DailyTab({ apiKey, saved }) {
+export default function DailyTab({ apiKey, orKey, saved }) {
   const [subTab, setSubTab] = useState('sentences');
   const [dailyState, setDailyState] = useState('idle');
   const [selected, setSelected]     = useState(() => saved.map(w => w.word));
   const [result, setResult]         = useState(null);
   const [error, setError]           = useState(null);
   const MIN = 3;
+  const hasKey = !!(apiKey || orKey);
 
   const toggle    = (w) => setSelected(p => p.includes(w) ? p.filter(x => x !== w) : [...p, w]);
   const selectAll = () => setSelected(saved.map(w => w.word));
@@ -255,44 +257,43 @@ export default function DailyTab({ apiKey, saved }) {
 
   if (subTab === 'sentences' && dailyState === 'loading') return <DailyLoadingState />;
 
-  if (subTab === 'sentences' && dailyState === 'done' && result) return (
-    <div className="tab-fade">
-      <div className="sub-tab-bar">
-        <button className={`sub-tab-btn active`}>✨ Sentences</button>
-        <button className="sub-tab-btn" onClick={() => { setSubTab('words'); setDailyState('idle'); }}>📚 Word List</button>
-      </div>
-      <div style={{padding:'14px 20px 10px', display:'flex', justifyContent:'space-between', alignItems:'center'}}>
-        <div style={{fontSize:14, fontWeight:600, color:'var(--text)'}}>Daily Sentences</div>
-        <button onClick={() => setDailyState('idle')} style={{fontSize:12, color:'var(--accent2)', background:'none', border:'none', cursor:'pointer', fontFamily:'var(--font-en)'}}>
-          ← Regenerate
-        </button>
-      </div>
-      {CONTEXTS.map(ctx => {
-        const items = result[ctx.key] || [];
-        if (!items.length) return null;
-        return (
-          <div key={ctx.key} className="context-card">
-            <div className="context-header">
-              <span className="context-icon">{ctx.icon}</span>
-              <span className="context-title">{ctx.label}</span>
-            </div>
-            {items.map((s, i) => <SentenceItem key={i} sentence={s.sentence} wordsUsed={s.words_used} saved={saved} />)}
-          </div>
-        );
-      })}
-    </div>
-  );
-
   return (
     <div className="tab-fade">
       <div className="sub-tab-bar">
         <button className={`sub-tab-btn${subTab === 'sentences' ? ' active' : ''}`} onClick={() => setSubTab('sentences')}>✨ Sentences</button>
+        <button className={`sub-tab-btn${subTab === 'life' ? ' active' : ''}`} onClick={() => setSubTab('life')}>💭 Daily Life</button>
         <button className={`sub-tab-btn${subTab === 'words' ? ' active' : ''}`} onClick={() => setSubTab('words')}>📚 Word List</button>
       </div>
 
+      {subTab === 'life' && <DailyLifeSection apiKey={apiKey} hasKey={hasKey} />}
+
       {subTab === 'words' && <WordListSection apiKey={apiKey} />}
 
-      {subTab === 'sentences' && (
+      {subTab === 'sentences' && dailyState === 'done' && result && (
+        <div>
+          <div style={{padding:'14px 20px 10px', display:'flex', justifyContent:'space-between', alignItems:'center'}}>
+            <div style={{fontSize:14, fontWeight:600, color:'var(--text)'}}>Daily Sentences</div>
+            <button onClick={() => setDailyState('idle')} style={{fontSize:12, color:'var(--accent2)', background:'none', border:'none', cursor:'pointer', fontFamily:'var(--font-en)'}}>
+              ← Regenerate
+            </button>
+          </div>
+          {CONTEXTS.map(ctx => {
+            const items = result[ctx.key] || [];
+            if (!items.length) return null;
+            return (
+              <div key={ctx.key} className="context-card">
+                <div className="context-header">
+                  <span className="context-icon">{ctx.icon}</span>
+                  <span className="context-title">{ctx.label}</span>
+                </div>
+                {items.map((s, i) => <SentenceItem key={i} sentence={s.sentence} wordsUsed={s.words_used} saved={saved} />)}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {subTab === 'sentences' && !(dailyState === 'done' && result) && (
         <div className="section-wrap">
           <div className="section-title">Daily Usage</div>
           <p style={{fontSize:13, color:'var(--text2)', lineHeight:1.7, marginBottom:16}}>
