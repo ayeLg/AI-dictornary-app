@@ -35,7 +35,7 @@ export function getLastUsedAPI() { return _lastAPI; }
 
 const FAST_MODEL = 'llama-3.1-8b-instant';
 const FULL_MODEL = 'llama-3.3-70b-versatile';
-const GEMINI_MODEL = 'google/gemini-2.5-flash';
+const GEMINI_MODEL = 'google/gemini-3.8-flash';
 const OR_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const OR_HEADERS = { 'HTTP-Referer': 'https://ayeLg.github.io', 'X-Title': 'Mingalar Dictionary' };
 
@@ -462,9 +462,14 @@ export const DAILY_SCENARIOS = [
 
 async function callSmartAI(apiKey, prompt, temp = 0.7, maxTokens = 3000) {
   if (_orKey) {
-    const raw = await callAPI(OR_URL, _orKey, GEMINI_MODEL, prompt, temp, maxTokens, OR_HEADERS);
-    _lastAPI = 'openrouter';
-    return raw;
+    try {
+      const raw = await callAPI(OR_URL, _orKey, GEMINI_MODEL, prompt, temp, maxTokens, OR_HEADERS);
+      _lastAPI = 'openrouter';
+      return raw;
+    } catch (err) {
+      if (!apiKey) throw err;
+      console.warn('OpenRouter failed, falling back to Groq:', err.message);
+    }
   }
   return groqAI(apiKey, prompt, temp, maxTokens, false);
 }
